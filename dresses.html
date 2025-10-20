@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Dresses | Women Collection</title>
+
+  <!-- ✅ React + ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+  <!-- ✅ Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- ✅ Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ✅ Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-pink-30">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useState } = React;
+
+    function PaymentModal({ show, onClose, product }) {
+      const [form, setForm] = useState({
+        name: "",
+        card: "",
+        expiry: "",
+        cvv: "",
+      });
+      const [paid, setPaid] = useState(false);
+
+      useEffect(() => {
+        if (show) {
+          document.body.style.overflow = "hidden";
+        } else {
+          document.body.style.overflow = "";
+        }
+        lucide.createIcons();
+      }, [show]);
+
+      if (!show) return null;
+
+      const handleChange = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value });
+      };
+
+      const handlePay = (e) => {
+        e.preventDefault();
+        setPaid(true);
+        setTimeout(() => {
+          setPaid(false);
+          onClose();
+        }, 2000);
+      };
+
+      return (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl shadow-xl p-8 w-full max-w-md relative">
+            <button
+              className="absolute top-4 right-4 text-gray-400 hover:text-pink-600"
+              onClick={onClose}
+              title="Close"
+            >
+              <i data-lucide="x" className="w-6 h-6"></i>
+            </button>
+            <h2 className="text-2xl font-bold text-pink-600 mb-2">Payment</h2>
+            <p className="mb-6 text-gray-700">
+              Complete your purchase for <span className="font-semibold text-pink-500">{product.name}</span> <br />
+              <span className="font-semibold text-pink-600">{product.price}</span>
+            </p>
+            {paid ? (
+              <div className="flex flex-col items-center py-8">
+                <i data-lucide="check-circle" className="w-12 h-12 text-green-500 mb-2"></i>
+                <p className="text-lg text-green-600 font-semibold">Payment Successful!</p>
+              </div>
+            ) : (
+              <form onSubmit={handlePay} className="space-y-4">
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="Cardholder Name"
+                  className="w-full border rounded-lg px-3 py-2 focus:outline-pink-400"
+                  value={form.name}
+                  onChange={handleChange}
+                />
+                <input
+                  type="text"
+                  name="card"
+                  required
+                  placeholder="Card Number"
+                  maxLength={16}
+                  className="w-full border rounded-lg px-3 py-2 focus:outline-pink-400"
+                  value={form.card}
+                  onChange={handleChange}
+                />
+                <div className="flex space-x-3">
+                  <input
+                    type="text"
+                    name="expiry"
+                    required
+                    placeholder="MM/YY"
+                    maxLength={5}
+                    className="w-1/2 border rounded-lg px-3 py-2 focus:outline-pink-400"
+                    value={form.expiry}
+                    onChange={handleChange}
+                  />
+                  <input
+                    type="text"
+                    name="cvv"
+                    required
+                    placeholder="CVV"
+                    maxLength={3}
+                    className="w-1/2 border rounded-lg px-3 py-2 focus:outline-pink-400"
+                    value={form.cvv}
+                    onChange={handleChange}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-2 rounded-lg transition"
+                >
+                  Pay {product.price}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function DressesPage() {
+      useEffect(() => {
+        lucide.createIcons();
+      });
+
+      const accessories = [
+        { img: "image/Maxi.jpg", name: "Floral Maxi Dress", price: "$55" },
+        { img: "image/dress.jpg", name: "Elegant party dress", price: "$69" },
+        { img: "image/velvet.jpg", name: "Red velvet gown", price: "$79" },
+        { img: "image/summer wrap.jpg", name: "Summer wrap dress", price: "$45" },
+        { img: "image/shirt.jpg", name: "Casual Shirt Dress", price: "$39" },
+        { img: "image/midi dress.jpg", name: "Lace midi dress", price: "$59" },
+        { img: "image/classi dress.jpg", name: "Classic black dress", price: "$75" },
+        { img: "image/chiffon.jpg", name: "Chiffon Long Dress", price: "$65" },
+      ];
+
+      const [showPayment, setShowPayment] = useState(false);
+      const [selectedProduct, setSelectedProduct] = useState(null);
+
+      const handleAddToCart = (product) => {
+        setSelectedProduct(product);
+        setShowPayment(true);
+      };
+
+      const closePayment = () => {
+        setShowPayment(false);
+        setSelectedProduct(null);
+      };
+
+      return (
+        <div>
+          {/* Header */}
+          <header className="bg-pink-100 shadow-md sticky top-0 z-50">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+              <h1 className="text-2xl font-extrabold text-pink-700 tracking-wide">
+                Women’s Collection
+              </h1>
+
+              <nav className="hidden md:flex space-x-8 text-gray-700 font-medium">
+                <a href="new-arrivals.html" className="hover:text-pink-400 transition">New Arrivals</a>
+                  <span className="text-pink-400 font-semibold cursor-default">Dresses</span>
+                <a href="shoes.html" className="hover:text-pink-400 transition">Shoes</a>
+                  <a href="accessories.html" className="hover:text-pink-400 transition">Accessories</a>
+                <a href="sale.html" className="hover:text-pink-400 transition">Sale</a>
+              </nav>
+
+              <div className="flex items-center space-x-5 text-gray-700">
+                <i data-lucide="search" className="w-5 h-5 cursor-pointer hover:text-pink-600 transition"></i>
+                <i data-lucide="user" className="w-5 h-5 cursor-pointer hover:text-pink-600 transition"></i>
+                <i data-lucide="shopping-bag" className="w-5 h-5 cursor-pointer hover:text-green-600 transition"></i>
+              </div>
+            </div>
+          </header>
+
+          {/* Hero Section */}
+          <section className="text-center py-12 bg-pink-200">
+            <h2 className="text-3xl font-semibold text-pink-700 mb-2">👗 Stunning Dresses 👗</h2>
+            <p className="text-gray-700 text-base">Discover Styles made to make you shine at every occassion</p>
+          </section>
+
+          {/* Product Grid */}
+          <section className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-10">
+            {accessories.map((item, i) => (
+              <div key={i} className="bg-white rounded-2xl shadow hover:shadow-xl transition transform hover:-translate-y-1 p-4">
+                <img src={item.img} alt={item.name} className="w-full h-72 object-cover rounded-xl mb-3" />
+                <h3 className="text-lg font-semibold text-pink-700">{item.name}</h3>
+                <p className="text-gray-600 mb-3">{item.price}</p>
+                <button
+                  className="bg-pink-600 text-white w-full py-2 rounded-lg hover:bg-pink-700 transition"
+                  onClick={() => handleAddToCart(item)}
+                >
+                  Add to Cart
+                </button>
+              </div>
+            ))}
+          </section>
+
+          {/* Payment Modal */}
+          <PaymentModal show={showPayment} onClose={closePayment} product={selectedProduct || { name: "", price: "" }} />
+
+          {/* Footer */}
+          <footer className="bg-pink-100 text-center py-6 mt-10">
+            <div className="max-w-3xl mx-auto">
+              <div className="flex justify-center mb-4 space-x-6 text-pink-500">
+                <a href="#" className="hover:text-pink-700 transition">
+                  <i data-lucide="instagram" className="inline w-6 h-6"></i>
+                </a>
+                <a href="#" className="hover:text-pink-700 transition">
+                  <i data-lucide="facebook" className="inline w-6 h-6"></i>
+                </a>
+                <a href="mailto:info@womenscollection.com" className="hover:text-pink-700 transition">
+                  <i data-lucide="mail" className="inline w-6 h-6"></i>
+                </a>
+              </div>
+              <p className="text-gray-600">
+                © 2025 Women’s Collection — All Rights Reserved 💚 | Designed by Farwa | Powered by React & Tailwind CSS
+              </p>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<DressesPage />);
+  </script>
+</body>
+
+</html>
